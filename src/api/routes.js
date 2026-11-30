@@ -66,6 +66,7 @@ router.post('/orders', wrap((req, res) => {
 }));
 router.post('/orders/:id/approve', wrap((req) => orders.approve(req.actor, id(req))));
 router.post('/orders/:id/ship', wrap((req) => orders.ship(req.actor, id(req))));
+router.post('/orders/:id/cancel', wrap((req) => orders.cancel(req.actor, id(req))));
 
 router.use((_req, _res, next) => next(new AppError(404, 'NOT_FOUND', 'Uç nokta bulunamadı')));
 

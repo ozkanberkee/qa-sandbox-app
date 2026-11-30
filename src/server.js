@@ -6,6 +6,7 @@ const { getDb } = require('./db');
 
 const STATUS = { draft: 'Taslak', pending: 'Onayda', approved: 'Onaylı', rejected: 'Reddedildi' };
 const ORDER_STATUS = { created: 'Yeni', approved: 'Onaylandı', shipped: 'Kargoda', cancelled: 'İptal' };
+const CANCEL_REASON = { CUSTOMER_REQUEST: 'Müşteri iptal etti', INSUFFICIENT_STOCK: 'Stok yetersiz' };
 
 function createApp() {
   getDb();
@@ -14,6 +15,7 @@ function createApp() {
   app.set('views', path.join(__dirname, 'views'));
   app.locals.statusLabel = (s) => STATUS[s] || s;
   app.locals.orderStatusLabel = (s) => ORDER_STATUS[s] || s;
+  app.locals.cancelReasonLabel = (r) => CANCEL_REASON[r] || r || '';
 
   app.use('/static', express.static(path.join(__dirname, '..', 'public')));
   app.get('/vendor/jquery.min.js', (_req, res) =>

@@ -23,7 +23,7 @@
       <td><%= o.quantity %></td>
       <td><%= o.total.toFixed(2) %></td>
       <td><span class="badge badge-<%= o.status %>"><%= orderStatusLabel(o.status) %></span></td>
-      <td><%= o.cancelReason || '' %></td>
+      <td class="cancel-reason"><%= cancelReasonLabel(o.cancelReason) %></td>
     </tr>
   <% } %>
   </tbody>

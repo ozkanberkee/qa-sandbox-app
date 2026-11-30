@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS orders (
   total REAL NOT NULL,
   status TEXT NOT NULL DEFAULT 'created',
   cancel_reason TEXT,
+  stock_deducted INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -58,6 +59,14 @@ CREATE TABLE IF NOT EXISTS outbox (
 );
 `;
 
+/** Eski veritabanlarına yeni kolonları ekler. */
+function migrate(conn) {
+  const cols = conn.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
+  if (!cols.includes('stock_deducted')) {
+    conn.exec('ALTER TABLE orders ADD COLUMN stock_deducted INTEGER NOT NULL DEFAULT 0');
+  }
+}
+
 let db;
 function getDb() {
   if (!db) {
@@ -66,6 +75,7 @@ function getDb() {
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
     db.exec(SCHEMA);
+    migrate(db);
   }
   return db;
 }
