@@ -3,6 +3,7 @@
   var app = document.getElementById('app');
   var state = { tab: 'products', products: [], orders: [], errors: {}, form: {} };
 
+  var CANCEL = { CUSTOMER_REQUEST: 'Müşteri iptal etti', INSUFFICIENT_STOCK: 'Stok yetersiz' };
   var STATUS = { draft: 'Taslak', pending: 'Onayda', approved: 'Onaylı', rejected: 'Reddedildi',
     created: 'Yeni', shipped: 'Kargoda', cancelled: 'İptal' };
 
@@ -141,7 +142,7 @@
     if (o.status === 'approved') actions = '<button data-testid="ship-order" data-id="' + o.id + '">Kargoya ver</button>';
     return '<tr data-testid="order-row" data-id="' + o.id + '"><td>#' + o.id + '</td><td>#' + o.productId + '</td><td>' + o.quantity +
       '</td><td>' + o.total.toFixed(2) + '</td><td><span class="badge badge-' + o.status + '" data-testid="order-status">' +
-      STATUS[o.status] + '</span>' + (o.cancelReason ? ' <span class="muted">' + esc(o.cancelReason) + '</span>' : '') +
+      STATUS[o.status] + '</span>' + (o.cancelReason ? ' <span class="muted" data-testid="cancel-reason">' + esc(CANCEL[o.cancelReason] || o.cancelReason) + '</span>' : '') +
       '</td><td>' + actions + '</td></tr>';
   }
 
