@@ -19,4 +19,4 @@ Zarf: `{"error": {"code", "message", "details": []}}` — `details` yoksa `[]`. 
 
 ## Çelişkiler
 - Çelişki: `docs/requirements.md` "Tüm hatalar `{error:{…}}` biçimindedir" diyor, kod (`src/server.js` — `express.json()` router dışında) geçersiz JSON'da Express varsayılan **HTML 400** dönüyor; routes.js'teki `BAD_REQUEST` dalı hiç çalışmıyor (doğrulandı).
-- Çelişki: aynı doküman yalnızca 401/403/404/422/409 listeliyor; kod ondalık `pageSize`/`page` için 500 INTERNAL dönüyor (`system/conventions.md#liste-sayfalama`).
+- Çelişki: aynı doküman yalnızca 401/403/404/422/409 listeliyor; kod ondalık `pageSize`/`page` ve tekrarlanan/nesne `status` query param'ı için 500 INTERNAL dönüyor (`product.service.js:list`, `order.service.js:list`; doğrulandı; `system/conventions.md#liste-sayfalama`).

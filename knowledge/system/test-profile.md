@@ -8,7 +8,7 @@
 ## Sınıflandırma (test-standards §0.1)
 - R (çizim): hibrit — karma proje, modüllere bak      - V (veri): API (`/api`, OpenAPI yok) + sayfa (admin form post)
 - K (kayıt): API + seed (`npm run seed`)               - L (locator): test-id (satıcı) / legacy (admin)
-- Kanıt: `src/views/admin/*.ejs` + `public/admin/admin.js` (jQuery, form post, `/fragment` HTML ajax); `public/merchant/app.js` fetch → `/api`; `data-testid` 35 kullanım yalnızca `app.js`'te, admin'de 0.
+- Kanıt: `src/views/admin/*.ejs` + `public/admin/admin.js` (jQuery, form post, `/fragment` HTML ajax); `public/merchant/app.js` fetch → `/api`; `data-testid` 35 kullanım (28 farklı test-id + dinamik `error-<field>`) yalnızca `app.js`'te, admin'de 0.
 
 ## Modüller
 - Admin paneli (`/admin`): R=sunucu V=sayfa K=seed L=legacy (`#id`, `[name]`, `[data-action]`, `tr[data-id][data-status]`)
@@ -31,5 +31,6 @@
 ## Riskler / notlar
 - Admin panelinde `data-testid` yok → eklenmesi önerilir; mevcut id/attribute kancaları şimdilik yeterli.
 - Seed tüm token'ları siler → seed sonrası API token'ları geçersiz (401).
-- 6 açık çelişki (`index.md`) → beklenen sonuç ürün kararı ister.
+- 8 açık çelişki (`index.md`, 2'si kod içi) → beklenen sonuç ürün kararı ister.
+- Tekrarlanan/nesne query param'ı (`?status=a&status=b`) ve ondalık sayfalama 500 döner → negatif API testlerinde beklenti `api/errors.md#çelişkiler`.
 - Admin POST formlarında CSRF token yok → aksiyonlar doğrudan POST ile tetiklenebilir.

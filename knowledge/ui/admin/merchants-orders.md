@@ -6,7 +6,7 @@
 - Filters: `select#filter-verified` — `""` "Tümü", `yes` "Doğrulanmış", `no` "Doğrulanmamış"; "Filtrele".
 - Table: `#merchants-table`, `tr[data-id]`; kolonlar #, Ad, E-posta, Durum ("Doğrulanmış"/"Doğrulanmamış"), aksiyon. Boş → "Kayıt yok".
 - Actions: "Doğrula" → POST `/admin/merchants/:id/verify` → `MerchantService.verify` — locator: `tr[data-id=X] [data-action=verify]` — yalnız doğrulanmamış satırda.
-- Feedback: flash "Satıcı doğrulandı"; yok olan id → "Satıcı bulunamadı" (error). Yönlendirme varsayılanı `/admin/merchants`.
+- Feedback: flash "Satıcı doğrulandı"; yok olan ya da sayı olmayan id → "Satıcı bulunamadı" (error; doğrulandı). Yönlendirme varsayılanı `/admin/merchants`.
 - Test data: seed satıcı #2 Ege Seramik doğrulanmamış (tek). Doğrulama geri alınamaz → testte seed ile sıfırla.
 - States: `domains/merchants/states.md`.
 

@@ -13,14 +13,14 @@
   - "CSV" (`a.btn` href `/admin/products.csv`) → `urunler.csv`, başlık `id,sku,title,price,stock,status`, en yeni 50, **filtreleri yok sayar**, title JSON-tırnaklı.
   - Başlık linki `.detail-link[data-id]` → ajax GET `/admin/products/:id/fragment` (HTML) → `aside#detail-panel`.
 - Forms: Onayla butonu `#bulk-form` içinde submit+`formaction` → seçili `ids` de gönderilir, route yok sayar.
-- Feedback (flash): "Ürün onaylandı"; "Ürün reddedildi"; toplu: "`N` ürün onaylandı" (success) ya da "`N` ürün onaylandı, `M` ürün onaylanamadı (#a, #b)" (error); boş seçim "Ürün seçilmedi" (UI buton disabled olduğundan yalnız doğrudan POST'ta); hata → servis mesajı.
+- Feedback (flash): "Ürün onaylandı"; "Ürün reddedildi"; toplu: "`N` ürün onaylandı" (success) ya da "`N` ürün onaylandı, `M` ürün onaylanamadı (#a, #b)" (error; sayı olmayan id listede "#NaN" görünür — doğrudan POST'ta, doğrulandı); boş seçim "Ürün seçilmedi" (UI buton disabled olduğundan yalnız doğrudan POST'ta); hata → servis mesajı.
 - Async: yok.
 - Test data: seed #2, #7 `pending`; #1, #6 `approved`; #3, #5 `draft`; #4 `rejected`.
 - States: pending → approved / rejected (`domains/products/states.md`).
 
 ## Reddet modalı
 - `#reject-modal` (hidden), `form#reject-form` (action JS ile `/admin/products/:id/reject`), `textarea[name=reason]` (açılışta temizlenir, odaklanır).
-- Forms: `reason` — textarea — zorunlu değil — client-side kural yok — HTML kısıtları: yok (required/minlength/maxlength yok).
+- Forms: `reason` — textarea — zorunlu değil — client-side kural yok — HTML kısıtları: yok (required/minlength/maxlength yok). Sunucu boş, <10 ve >500 karakteri kabul eder (600 karakter doğrulandı).
 - İpucu metni `p.hint`: "Gerekçe en az 10 karakter olmalıdır; satıcı bu metni görür." — sunucu uygulamıyor (Çelişki: `domains/products/rules.md#r2-red-gerekçesi`).
 - Butonlar: `.modal-cancel` "Vazgeç" (kapatır), `#reject-confirm` "Reddet".
 - Route: POST `/admin/products/:id/reject` → `ProductService.rejectUnchecked` (yalnız durum kontrolü). Flash "Ürün reddedildi" ya da geçiş hatası.
