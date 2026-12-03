@@ -46,6 +46,7 @@ CREATE TABLE IF NOT EXISTS orders (
   status TEXT NOT NULL DEFAULT 'created',
   cancel_reason TEXT,
   stock_deducted INTEGER NOT NULL DEFAULT 0,
+  note TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -65,6 +66,8 @@ function migrate(conn) {
   if (!cols.includes('stock_deducted')) {
     conn.exec('ALTER TABLE orders ADD COLUMN stock_deducted INTEGER NOT NULL DEFAULT 0');
   }
+  // QA-102: eski veritabanlarına note kolonu
+  if (!cols.includes('note')) conn.exec('ALTER TABLE orders ADD COLUMN note TEXT');
 }
 
 let db;

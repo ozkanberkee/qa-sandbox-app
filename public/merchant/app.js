@@ -143,6 +143,7 @@
     return '<tr data-testid="order-row" data-id="' + o.id + '"><td>#' + o.id + '</td><td>#' + o.productId + '</td><td>' + o.quantity +
       '</td><td>' + o.total.toFixed(2) + '</td><td><span class="badge badge-' + o.status + '" data-testid="order-status">' +
       STATUS[o.status] + '</span>' + (o.cancelReason ? ' <span class="muted" data-testid="cancel-reason">' + esc(CANCEL[o.cancelReason] || o.cancelReason) + '</span>' : '') +
+      (o.note ? '<div class="muted" data-testid="order-note">Not: ' + esc(o.note) + '</div>' : '') +
       '</td><td>' + actions + '</td></tr>';
   }
 
