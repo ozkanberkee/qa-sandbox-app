@@ -30,6 +30,9 @@ Bu doküman ürün ekibinin onayladığı iş kurallarıdır. Kod bu kurallara u
 - **R4** OrderApproved işlenince stok adet kadar düşer. **Stok hiçbir zaman negatif olamaz**: işlem anında stok yetmiyorsa
   sipariş `cancelled` olur, iptal sebebi `INSUFFICIENT_STOCK` yazılır, stok değişmez.
 - `approved → shipped`: satıcı kargoya verir.
+- **Sipariş notu (QA-102):** müşteri siparişe isteğe bağlı not ekleyebilir (`note`). Baştaki/sondaki boşluk kırpılır,
+  boş not `null` saklanır. En fazla **200** karakter; 201 ve üstü `422 VALIDATION_FAILED` (`field: note`,
+  `rule: maxLength`); metin olmayan değer `rule: type`. Not, siparişin satıcısına sipariş listesinde gösterilir.
 - Olaylar arka plan işçisi tarafından işlenir (`npm run worker`). Test ortamında işçi sürekli çalışmaz; tek sefer `npm run worker -- --once`.
 
 ## Görünürlük / yetki

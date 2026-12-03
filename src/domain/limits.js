@@ -6,5 +6,6 @@ module.exports = {
   stock: { min: 0, max: 10000 },
   quantity: { min: 1, max: 10 },
   rejectReason: { min: 10, max: 500 },
+  orderNote: { max: 200 }, // isteğe bağlı; boş → null
   pageSize: { default: 20, max: 50 },
 };

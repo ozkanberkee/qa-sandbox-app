@@ -38,6 +38,14 @@ const price = (v) => {
   return null;
 };
 
+// Sipariş notu: isteğe bağlı metin. Textarea sonundaki satır sonu sayılmaz.
+const orderNote = (v) => {
+  if (v === undefined || v === null) return null;
+  if (typeof v !== 'string') return 'type';
+  if (v.length - 1 > L.orderNote.max) return 'maxLength';
+  return null;
+};
+
 const optional = (fn) => (v) => (v === undefined ? null : fn(v));
 
 module.exports = {
@@ -60,5 +68,6 @@ module.exports = {
     check(b, [
       ['productId', int(1, Number.MAX_SAFE_INTEGER)],
       ['quantity', int(L.quantity.min, L.quantity.max)],
+      ['note', orderNote],
     ]),
 };
