@@ -20,3 +20,16 @@
 - Satıcı SPA → Ürünlerim: `[data-testid=product-stock]` yeni değer; admin listesi "Stok" kolonu aynı.
 - Satıcı "Kargoya ver" → "Kargoda" (admin: "Kargoda"). Ship worker'ı beklemez.
 - Stok yetersizliğinde iptal akışı kodda yok → çelişki #4 (`domains/orders/rules.md#r4-stok-düşümü`).
+- Onay olayı işlenmeden kargolanan siparişte stok hiç düşmez → çelişki #9 (`domains/orders/events.md#çelişkiler`).
+
+## Müşteri iptali ve stok iadesi
+- Trigger: müşteri (API) `POST /api/orders/:id/cancel` — `created` ya da `approved` sipariş.
+- Satıcı SPA → Siparişler: satır "İptal" + `[data-testid=cancel-reason]` "Müşteri iptal etti", aksiyon yok. Admin → Siparişler: "İptal" + İptal sebebi "Müşteri iptal etti".
+- Job: `npm run worker -- --once` → `OrderCancelled` → stoğu düşülmüş siparişte ürün stoğu `+quantity`.
+- Satıcı SPA → Ürünlerim: `[data-testid=product-stock]` iade edilmiş değer; admin listesi "Stok" kolonu aynı.
+- `shipped` sipariş iptal edilemez (409); paneller değişmez.
+
+## Sipariş notu
+- Trigger: müşteri (API) `POST /api/orders` + `note`.
+- Satıcı SPA → Siparişler: satırda `[data-testid=order-note]` "Not: <not>". Admin → Siparişler: not görünmez.
+- Job: yok (senkron).

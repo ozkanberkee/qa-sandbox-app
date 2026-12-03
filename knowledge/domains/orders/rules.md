@@ -8,9 +8,20 @@
 ## r4-stok-düşümü
 - **Rule (doküman)**: OrderApproved işlenince stok adet kadar düşer; stok hiçbir zaman negatif olamaz; yetmiyorsa sipariş `cancelled`, `cancel_reason = INSUFFICIENT_STOCK`, stok değişmez.
 - **Applies To**: `OrderApproved` işleyicisi (`src/events/handlers.js`), Order, Product.stock.
-- **Enforced By (kod)**: Worker işleyicisi — yalnızca sipariş hâlâ `approved` ise `stock = stock - quantity`; başka kontrol yok. DB'de CHECK yok.
-- Çelişki: `docs/requirements.md` R4 "stok hiçbir zaman negatif olamaz … sipariş `cancelled` olur" diyor, kod (`handlers.js:OrderApproved`) stok kontrolü yapmadan düşüyor → stok **negatife** iner, sipariş `approved` kalır, `INSUFFICIENT_STOCK` iptali hiç üretilmez. Örnek akış: stok 3 → iki ayrı 2 adetlik sipariş (her biri R3'ü geçer) → ikisi de onaylanır → worker → stok −1.
-- Çelişki: `src/domain/states.js` `ORDER_TRANSITIONS` `approved -> cancelled`'ı ("yalnızca sistem (stok yetersiz)") tanımlıyor, kod (`handlers.js:OrderApproved`) bu geçişi hiç yapmıyor (kod içi tutarsızlık; `states.md#çelişkiler`).
+- **Enforced By (kod)**: Worker işleyicisi — yalnızca sipariş hâlâ `approved` ise `stock = stock - quantity` ve `stock_deducted = 1`; başka kontrol yok. DB'de CHECK yok.
+- Çelişki: `docs/requirements.md` R4 "stok hiçbir zaman negatif olamaz … sipariş `cancelled` olur" diyor, kod (`handlers.js:OrderApproved`) stok kontrolü yapmadan düşüyor → stok **negatife** iner, sipariş `approved` kalır, `INSUFFICIENT_STOCK` iptali hiç üretilmez. Örnek akış: stok 3 → iki ayrı 2 adetlik sipariş (her biri R3'ü geçer) → ikisi de onaylanır → worker → stok −1. Canlıda doğrulandı (qa-sandbox-hub O21, 2026-12-04).
+- Çelişki: `src/domain/states.js` `approved -> cancelled`'ı tanımlıyor; kod bu geçişi yalnızca müşteri iptalinde kullanıyor, stok yetersizliğinde hiç kullanmıyor (`states.md#çelişkiler`).
+
+## iptal-stok-iadesi
+- **Rule**: Müşteri iptalinde stok yalnızca daha önce düşülmüşse (`stock_deducted = 1`) ve bir kez iade edilir; iade sonrası `stock_deducted = 0`. Onay olayı henüz işlenmemiş siparişte iade yok (stok iki kez artmaz).
+- **Applies To**: `POST /api/orders/:id/cancel`, `OrderCancelled` işleyicisi, Product.stock.
+- **Enforced By**: Worker işleyicisi (`handlers.js:OrderCancelled`); işaret `handlers.js:OrderApproved` ve `db.js:migrate` backfill'i tarafından yazılır.
+- Kaynak: `docs/requirements.md` "İptal (QA-101)". Kodla çelişmiyor (koddan; hub QA-101 A1/A2 ve C7 elle koşusuyla denendi).
+
+## not-kırpma
+- **Rule**: Sipariş notu baş/son boşluğu kırpılarak saklanır; kırpılınca boş kalan not `null` saklanır. Uzunluk sınırı kırpılmış metne uygulanır (`validation.md#note`).
+- **Applies To**: `POST /api/orders`. **Enforced By**: Service (`OrderService.create`) + doğrulama (`validate.js:orderNote`).
+- Kaynak: `docs/requirements.md` "Sipariş notu (QA-102)". Kodla çelişmiyor.
 
 ## toplam
 - **Rule**: `total = round(price × quantity × 100) / 100`, sipariş anındaki fiyat. **Enforced By**: Service.

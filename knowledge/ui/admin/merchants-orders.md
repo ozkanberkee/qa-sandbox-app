@@ -14,7 +14,7 @@
 - Route: GET `/admin/orders` — Controller: `admin/routes.js` — Template: `src/views/admin/orders.ejs`
 - Data: `OrderService.list({role:'admin'}, {status, pageSize:50})` → en yeni 50; "Toplam N sipariş".
 - Filters: `select#filter-order-status` — `""` "Tüm durumlar", created/approved/shipped/cancelled → "Yeni"/"Onaylandı"/"Kargoda"/"İptal".
-- Table: `#orders-table`, `tr[data-id][data-status]`; kolonlar #, Ürün (`#<productId>`), Satıcı (`#<merchantId>`), Adet, Toplam (2 hane), Durum (`span.badge` etiket), İptal sebebi. Boş → "Kayıt yok".
+- Table: `#orders-table`, `tr[data-id][data-status]`; kolonlar #, Ürün (`#<productId>`), Satıcı (`#<merchantId>`), Adet, Toplam (2 hane), Durum (`span.badge` etiket), İptal sebebi `td.cancel-reason[data-testid=cancel-reason]` (etiket `server.js` `CANCEL_REASON`: `CUSTOMER_REQUEST` → "Müşteri iptal etti", `INSUFFICIENT_STOCK` → "Stok yetersiz", bilinmeyen kod ham, boşsa boş hücre). Sipariş notu bu ekranda **gösterilmez**. Boş → "Kayıt yok".
 - Actions: yok.
 - Test data: seed'de sipariş yok → API ile müşteri olarak oluştur.
 - States: `domains/orders/states.md`.

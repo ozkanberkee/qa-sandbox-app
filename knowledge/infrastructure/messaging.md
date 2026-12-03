@@ -3,7 +3,7 @@
 ## Outbox tablosu
 - Alanlar: `id`, `type`, `payload` (JSON metin), `created_at`, `processed_at` (NULL = bekliyor), `error`.
 - Yazan: `src/events/outbox.js` `publish(type, payload)` — çağıranın transaction'ı içinde.
-- Olay kataloğu: `domains/orders/events.md` (tek olay: `OrderApproved`).
+- Olay kataloğu: `domains/orders/events.md` (`OrderApproved`, `OrderCancelled`).
 
 ## Worker (`scripts/worker.js`)
 - `npm run worker` → 2 sn aralıkla sürekli; `npm run worker -- --once` → bekleyenleri bir kez işler, "`N olay işlendi`" yazar, çıkar.
@@ -17,6 +17,7 @@
 ```
 Worker reads -> outbox
 Worker calls -> handlers.OrderApproved
+Worker calls -> handlers.OrderCancelled
 Worker writes -> outbox.processed_at, outbox.error
 ```
 

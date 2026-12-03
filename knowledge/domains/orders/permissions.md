@@ -1,6 +1,6 @@
 # Orders — Permissions
 
-Enforced By: Service (`scope`, `canView`, `ownMerchantRow`). Admin paneli siparişleri yalnızca okur.
+Enforced By: Service (`scope`, `canView`, `ownMerchantRow`, `cancel` içindeki sahiplik kontrolü). Admin paneli siparişleri yalnızca okur.
 
 ## list
 - Purpose: sipariş listeleme (`GET /api/orders`). Required By: her rol.
@@ -22,5 +22,9 @@ Enforced By: Service (`scope`, `canView`, `ownMerchantRow`). Admin paneli sipari
 - Purpose: kargolama (`POST /api/orders/:id/ship`). Required By: merchant, kendi ürününün siparişi.
 - Başka satıcının siparişi → 404 · admin, customer → 403.
 
+## cancel
+- Purpose: müşteri iptali (`POST /api/orders/:id/cancel`). Required By: customer, kendi siparişi.
+- Başka müşterinin siparişi → 404 · admin, merchant → 403.
+
 ## Çelişki
-- Çelişki: `docs/requirements.md` R5 "Satıcı başka satıcının ürününü ya da siparişini göremez (liste ve detay dahil)" diyor, kod (`order.service.js:canView`) merchant rolü için her siparişte `true` döner → `GET /api/orders/:id` başka satıcının siparişini 200 ile döndürür (doğrulandı). Liste (`scope`) ve approve/ship (`ownMerchantRow`) doğru kapsamlı.
+- Çelişki: `docs/requirements.md` R5 "Satıcı başka satıcının ürününü ya da siparişini göremez (liste ve detay dahil)" diyor, kod (`order.service.js:canView`) merchant rolü için her siparişte `true` döner → `GET /api/orders/:id` başka satıcının siparişini 200 ile döndürür (doğrulandı). Liste (`scope`) ve approve/ship (`ownMerchantRow`) doğru kapsamlı. Canlıda doğrulandı (qa-sandbox-hub O13, 2026-12-04).
