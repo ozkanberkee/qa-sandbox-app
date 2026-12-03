@@ -38,11 +38,11 @@ const price = (v) => {
   return null;
 };
 
-// Sipariş notu: isteğe bağlı metin. Textarea sonundaki satır sonu sayılmaz.
+// Sipariş notu: isteğe bağlı metin. Uzunluk kırpılmış metin üzerinden ölçülür (baş/son boşluk sayılmaz).
 const orderNote = (v) => {
   if (v === undefined || v === null) return null;
   if (typeof v !== 'string') return 'type';
-  if (v.length - 1 > L.orderNote.max) return 'maxLength';
+  if (v.trim().length > L.orderNote.max) return 'maxLength';
   return null;
 };
 
