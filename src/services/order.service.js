@@ -15,6 +15,7 @@ const toDto = (o) =>
     total: o.total,
     status: o.status,
     cancelReason: o.cancel_reason,
+    note: o.note,
     createdAt: o.created_at,
     updatedAt: o.updated_at,
   };
@@ -84,9 +85,10 @@ function create(actor, body) {
   if (!p || p.status !== 'approved') throw ruleViolation('PRODUCT_NOT_AVAILABLE', 'Ürün satışta değil');
   if (body.quantity > p.stock) throw ruleViolation('INSUFFICIENT_STOCK', 'Stok yetersiz');
   const total = Math.round(p.price * body.quantity * 100) / 100;
+  const note = typeof body.note === 'string' && body.note.trim() ? body.note.trim() : null;
   const info = getDb()
-    .prepare('INSERT INTO orders (customer_id, product_id, merchant_id, quantity, total) VALUES (?, ?, ?, ?, ?)')
-    .run(actor.id, p.id, p.merchant_id, body.quantity, total);
+    .prepare('INSERT INTO orders (customer_id, product_id, merchant_id, quantity, total, note) VALUES (?, ?, ?, ?, ?, ?)')
+    .run(actor.id, p.id, p.merchant_id, body.quantity, total, note);
   return toDto(row(info.lastInsertRowid));
 }
 

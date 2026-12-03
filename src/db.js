@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS orders (
   total REAL NOT NULL,
   status TEXT NOT NULL DEFAULT 'created',
   cancel_reason TEXT,
+  note TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
@@ -66,6 +67,10 @@ function getDb() {
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
     db.exec(SCHEMA);
+    // QA-102: eski veritabanlarına note kolonu
+    if (!db.prepare('PRAGMA table_info(orders)').all().some((c) => c.name === 'note')) {
+      db.exec('ALTER TABLE orders ADD COLUMN note TEXT');
+    }
   }
   return db;
 }
