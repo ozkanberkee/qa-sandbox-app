@@ -107,7 +107,7 @@ function cancel(actor, id) {
   if (actor.role !== 'customer') throw forbidden();
   const o = row(id);
   if (o.customer_id !== actor.id) throw notFound('Sipariş');
-  if (o.status === 'cancelled') throw illegalTransition(o.status, 'cancelled');
+  if (!canTransition(ORDER_TRANSITIONS, o.status, 'cancelled')) throw illegalTransition(o.status, 'cancelled');
   getDb().transaction(() => {
     setStatus(id, 'cancelled', 'CUSTOMER_REQUEST');
     outbox.publish('OrderCancelled', { orderId: o.id, productId: o.product_id, quantity: o.quantity });
