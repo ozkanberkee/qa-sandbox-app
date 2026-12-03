@@ -45,6 +45,7 @@ CREATE TABLE IF NOT EXISTS orders (
   total REAL NOT NULL,
   status TEXT NOT NULL DEFAULT 'created',
   cancel_reason TEXT,
+  stock_deducted INTEGER NOT NULL DEFAULT 0,
   note TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
@@ -59,6 +60,22 @@ CREATE TABLE IF NOT EXISTS outbox (
 );
 `;
 
+/** Eski veritabanlarına yeni kolonları ekler. */
+function migrate(conn) {
+  const cols = conn.prepare('PRAGMA table_info(orders)').all().map((c) => c.name);
+  if (!cols.includes('stock_deducted')) {
+    conn.exec('ALTER TABLE orders ADD COLUMN stock_deducted INTEGER NOT NULL DEFAULT 0');
+    // Backfill: eski kodda OrderApproved işlenince stok düşüyordu ama işaret yoktu. Hâlâ "approved" olan ve onay olayı
+    // hatasız işlenmiş siparişlerin stoğu düşülmüştür; iptal edilirlerse stok iade edilmeli.
+    conn.exec(`UPDATE orders SET stock_deducted = 1
+      WHERE status = 'approved' AND EXISTS (
+        SELECT 1 FROM outbox e WHERE e.type = 'OrderApproved' AND e.processed_at IS NOT NULL AND e.error IS NULL
+          AND json_extract(e.payload, '$.orderId') = orders.id)`);
+  }
+  // QA-102: eski veritabanlarına note kolonu
+  if (!cols.includes('note')) conn.exec('ALTER TABLE orders ADD COLUMN note TEXT');
+}
+
 let db;
 function getDb() {
   if (!db) {
@@ -67,10 +84,7 @@ function getDb() {
     db.pragma('journal_mode = WAL');
     db.pragma('foreign_keys = ON');
     db.exec(SCHEMA);
-    // QA-102: eski veritabanlarına note kolonu
-    if (!db.prepare('PRAGMA table_info(orders)').all().some((c) => c.name === 'note')) {
-      db.exec('ALTER TABLE orders ADD COLUMN note TEXT');
-    }
+    migrate(db);
   }
   return db;
 }

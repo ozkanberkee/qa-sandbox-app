@@ -7,8 +7,8 @@ const PRODUCT_TRANSITIONS = {
 };
 
 const ORDER_TRANSITIONS = {
-  created: ['approved'],
-  approved: ['shipped', 'cancelled'], // cancelled: yalnızca sistem (stok yetersiz)
+  created: ['approved', 'cancelled'], // cancelled: müşteri iptali
+  approved: ['shipped', 'cancelled'], // cancelled: müşteri iptali ya da sistem (stok yetersiz)
   shipped: [],
   cancelled: [],
 };

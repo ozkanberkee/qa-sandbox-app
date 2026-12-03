@@ -102,6 +102,19 @@ function approve(actor, id) {
   return toDto(row(id));
 }
 
+/** Müşteri kendi siparişini iptal eder. */
+function cancel(actor, id) {
+  if (actor.role !== 'customer') throw forbidden();
+  const o = row(id);
+  if (o.customer_id !== actor.id) throw notFound('Sipariş');
+  if (!canTransition(ORDER_TRANSITIONS, o.status, 'cancelled')) throw illegalTransition(o.status, 'cancelled');
+  getDb().transaction(() => {
+    setStatus(id, 'cancelled', 'CUSTOMER_REQUEST');
+    outbox.publish('OrderCancelled', { orderId: o.id, productId: o.product_id, quantity: o.quantity });
+  })();
+  return toDto(row(id));
+}
+
 function ship(actor, id) {
   const o = ownMerchantRow(actor, id);
   if (!canTransition(ORDER_TRANSITIONS, o.status, 'shipped')) throw illegalTransition(o.status, 'shipped');
@@ -109,4 +122,4 @@ function ship(actor, id) {
   return toDto(row(id));
 }
 
-module.exports = { list, get, create, approve, ship, setStatus, row, toDto };
+module.exports = { list, get, create, approve, cancel, ship, setStatus, row, toDto };
