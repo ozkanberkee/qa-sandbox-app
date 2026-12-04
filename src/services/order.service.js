@@ -52,7 +52,7 @@ function setStatus(id, status, cancelReason = null) {
     .run(status, cancelReason, id);
 }
 
-function list(actor, { status, page = 1, pageSize = L.pageSize.default } = {}) {
+function list(actor, { status, hasNote, page = 1, pageSize = L.pageSize.default } = {}) {
   const s = scope(actor);
   const where = [s.sql];
   const args = { ...s.args };
@@ -60,6 +60,9 @@ function list(actor, { status, page = 1, pageSize = L.pageSize.default } = {}) {
     where.push('status = @status');
     args.status = status;
   }
+  // QA-103: "true" → only orders with a note, "false" → only orders without one; any other value is ignored.
+  if (hasNote === 'true') where.push('note IS NOT NULL');
+  if (hasNote === 'false') where.push('note IS NULL');
   const clause = `WHERE ${where.join(' AND ')}`;
   const size = Math.min(Math.max(Number(pageSize) || L.pageSize.default, 1), L.pageSize.max);
   const pg = Math.max(Number(page) || 1, 1);

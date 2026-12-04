@@ -37,6 +37,9 @@ Bu doküman ürün ekibinin onayladığı iş kurallarıdır. Kod bu kurallara u
 - **Sipariş notu (QA-102):** müşteri siparişe isteğe bağlı not ekleyebilir (`note`). Baştaki/sondaki boşluk kırpılır,
   boş not `null` saklanır. En fazla **200** karakter; 201 ve üstü `422 VALIDATION_FAILED` (`field: note`,
   `rule: maxLength`); metin olmayan değer `rule: type`. Not, siparişin satıcısına sipariş listesinde gösterilir.
+- **Nota göre filtre (QA-103):** sipariş listesi (`GET /api/orders`) `hasNote` parametresi alır: `true` yalnızca notu
+  olan, `false` yalnızca notu olmayan siparişleri döndürür. Başka bir değer ya da parametresiz istek filtre uygulamaz.
+  Filtre rolün görünürlük kapsamıyla (R5) ve `status` filtresiyle birlikte çalışır; `total` filtrelenmiş sayıdır.
 - Olaylar arka plan işçisi tarafından işlenir (`npm run worker`). Test ortamında işçi sürekli çalışmaz; tek sefer `npm run worker -- --once`.
 
 ## Görünürlük / yetki
