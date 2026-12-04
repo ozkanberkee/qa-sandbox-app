@@ -3,7 +3,7 @@
 Authentication: bkz. `api/authentication.md`. Permission: `permissions.md`. Hatalar: `api/errors.md`.
 
 ## GET /api/orders
-- Input: `?status`, `?page`, `?pageSize` → `system/conventions.md#liste-sayfalama`.
+- Input: `?status`, `?hasNote`, `?page`, `?pageSize` → `system/conventions.md#liste-sayfalama`; `hasNote`: `rules.md#nota-göre-filtre`.
 - Output: `{items: Order[], page, pageSize, total}`, kapsam rol bazlı.
 
 ## GET /api/orders/:id
