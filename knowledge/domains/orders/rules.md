@@ -23,6 +23,12 @@
 - **Applies To**: `POST /api/orders`. **Enforced By**: Service (`OrderService.create`) + doğrulama (`validate.js:orderNote`).
 - Kaynak: `docs/requirements.md` "Sipariş notu (QA-102)". Kodla çelişmiyor.
 
+## nota-göre-filtre
+- **Rule**: `GET /api/orders?hasNote=true` yalnızca notu olan (`note IS NOT NULL`), `hasNote=false` yalnızca notu olmayan (`note IS NULL`) siparişleri döndürür. Karşılaştırma birebir string: yalnızca `"true"` ve `"false"` filtreler; `TRUE`, `1`, boş, başka değer, parametresiz ya da tekrarlı parametre (`?hasNote=true&hasNote=false` → dizi) → filtre yok (koddan; `order.service.js:list`).
+- Filtre görünürlük kapsamı (`permissions.md`) ve `status` ile `AND` ile birleşir; `total` filtrelenmiş sayıdır. Boş/yalnızca boşluk not `null` saklandığı için (`rules.md#not-kırpma`) `hasNote=false` kümesinde yer alır.
+- **Applies To**: `GET /api/orders`. **Enforced By**: Service (`OrderService.list`). Admin paneli (`/admin/orders`) `hasNote` geçirmez.
+- Kaynak: `docs/requirements.md` "Nota göre filtre (QA-103)". Kodla çelişmiyor (koddan; denenmedi).
+
 ## toplam
 - **Rule**: `total = round(price × quantity × 100) / 100`, sipariş anındaki fiyat. **Enforced By**: Service.
 
