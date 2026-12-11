@@ -1,0 +1,30 @@
+# Sends Nöbetçi events to the test hub (ozkanberkee/qa-sandbox-hub) — GitHub flow trial.
+# Secret: NOBETCI_DISPATCH_TOKEN — fine-grained token, ozkanberkee/qa-sandbox-hub only, Contents: read and write
+# (repository_dispatch needs it). Branches without a ticket pattern (ABC-123) do not trigger.
+#   pull request opened / ready for review / pushed → nobetci-commit
+#   Actions → nobetci-events → Run workflow (branch)  → nobetci-deploy (qa-sandbox has no test env; the hub job starts
+#                                                       the branch itself)
+
+name: nobetci-events
+
+on:
+  pull_request:
+    types: [opened, ready_for_review, synchronize]
+  workflow_dispatch:
+    inputs:
+      branch: { description: "Branch that was deployed", required: true }
+
+jobs:
+  dispatch:
+    runs-on: ubuntu-latest
+    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft }}
+    steps:
+      - env:
+          GH_TOKEN: ${{ secrets.NOBETCI_DISPATCH_TOKEN }}
+          EVENT: ${{ github.event_name == 'workflow_dispatch' && 'nobetci-deploy' || 'nobetci-commit' }}
+          BRANCH: ${{ github.event_name == 'workflow_dispatch' && inputs.branch || github.head_ref }}
+        run: |
+          if ! echo "$BRANCH" | grep -qE '[A-Z][A-Z0-9]+-[0-9]+'; then echo "No ticket in '$BRANCH': no event."; exit 0; fi
+          gh api repos/ozkanberkee/qa-sandbox-hub/dispatches -f event_type="$EVENT" \
+            -F "client_payload[branch]=$BRANCH" -F "client_payload[project]=qa-sandbox"
+          echo "Sent $EVENT for $BRANCH"
