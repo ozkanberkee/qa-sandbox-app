@@ -1,7 +1,7 @@
 # qa-sandbox-app — Knowledge Index
 
 Küçük pazaryeri: satıcı ürün ekler → admin onaylar → müşteri sipariş verir → satıcı onaylar/kargolar.
-Kaynak gereksinim: `docs/requirements.md` (R1–R5). Bu KB kodla karşılaştırılarak yazıldı — kaynak commit `c60f89c` (2026-12-04; kısmi yenileme: orders, QA-101 + QA-102 + QA-103). identity, merchants, products `bdf555c` (2026-12-01) olarak kaldı; aradaki commit'ler bu domain'lere dokunmuyor. Güncellik kaydı: `.meta.json`.
+Kaynak gereksinim: `docs/requirements.md` (R1–R5). Bu KB kodla karşılaştırılarak yazıldı — kaynak commit `5eeab9a` (2026-12-11; kısmi yenileme: orders; QA-101 + QA-102 + QA-103, sonrasında yalnızca `order.service.js` yorum satırı eklendi, davranış değişmedi). identity, merchants, products `bdf555c` (2026-12-01) olarak kaldı; aradaki commit'ler bu domain'lere dokunmuyor. Güncellik kaydı: `.meta.json`.
 
 ## Domains
 - identity — kullanıcı, rol, token, admin oturumu → `domains/identity/`
