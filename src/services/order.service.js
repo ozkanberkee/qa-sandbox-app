@@ -52,6 +52,7 @@ function setStatus(id, status, cancelReason = null) {
     .run(status, cancelReason, id);
 }
 
+// List filters run within the actor's order scope before pagination.
 function list(actor, { status, hasNote, page = 1, pageSize = L.pageSize.default } = {}) {
   const s = scope(actor);
   const where = [s.sql];
