@@ -1,13 +1,13 @@
 {
-  "sourceCommit": "c60f89caca402f8c5861b1139da5b353ec32c578",
+  "sourceCommit": "5eeab9aa00fe96bd733eff079ea5b522fd23acd4",
   "sourceBranch": "main",
-  "generated": "2026-12-04",
+  "generated": "2026-12-11",
   "scope": "kismi: orders",
   "domainIdRule": "mevcut id'ler korunur (identity, merchants, products, orders); yeni domain: sahip olduğu ana tablo adı, kebab-case, koddaki tekillik/çoğullukla",
   "domains": {
     "identity": "bdf555ca85ce5e8ac49e10475f0a417452a93855",
     "merchants": "bdf555ca85ce5e8ac49e10475f0a417452a93855",
     "products": "bdf555ca85ce5e8ac49e10475f0a417452a93855",
-    "orders": "c60f89caca402f8c5861b1139da5b353ec32c578"
+    "orders": "5eeab9aa00fe96bd733eff079ea5b522fd23acd4"
   }
 }
