@@ -10,6 +10,10 @@ name: nobetci-events
 on:
   pull_request:
     types: [opened, ready_for_review, synchronize]
+  issue_comment:
+    types: [created]
+  push:
+    branches: [main]
   workflow_dispatch:
     inputs:
       branch: { description: "Branch that was deployed", required: true }
@@ -17,7 +21,7 @@ on:
 jobs:
   dispatch:
     runs-on: ubuntu-latest
-    if: ${{ github.event_name == 'workflow_dispatch' || !github.event.pull_request.draft }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && !github.event.pull_request.draft) }}
     steps:
       - env:
           GH_TOKEN: ${{ secrets.NOBETCI_DISPATCH_TOKEN }}
@@ -28,3 +32,45 @@ jobs:
           gh api repos/ozkanberkee/qa-sandbox-hub/dispatches -f event_type="$EVENT" \
             -F "client_payload[branch]=$BRANCH" -F "client_payload[project]=qa-sandbox"
           echo "Sent $EVENT for $BRANCH"
+
+  nobetci-decision:
+    if: ${{ github.event_name == 'issue_comment' && github.event.issue.pull_request && github.event.comment.user.type == 'User' && startsWith(github.event.comment.body, '/') }}
+    runs-on: ubuntu-latest
+    permissions: { pull-requests: read }
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          HUB_TOKEN: ${{ secrets.NOBETCI_DISPATCH_TOKEN }}
+          NUMBER: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+          COMMENT_URL: ${{ github.event.comment.html_url }}
+          AUTHOR: ${{ github.event.comment.user.login }}
+          BODY: ${{ github.event.comment.body }}
+          PROJECT: qa-sandbox
+          HUB: ozkanberkee/qa-sandbox-hub
+        run: |
+          [ "$(printf '%s' "$BODY" | wc -c)" -le 8192 ] || exit 0
+          PR=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$NUMBER")
+          [ "$(jq -r .head.repo.full_name <<<"$PR")" = "$GITHUB_REPOSITORY" ] || exit 0
+          BRANCH=$(jq -r .head.ref <<<"$PR")
+          jq -n --arg branch "$BRANCH" --arg project "$PROJECT" --arg comment_id "$COMMENT_ID" \
+            --arg comment_url "$COMMENT_URL" --arg author "$AUTHOR" --arg body "$BODY" \
+            '{event_type:"nobetci-decision",client_payload:{$branch,$project,$comment_id,$comment_url,$author,$body}}' \
+            | GH_TOKEN="$HUB_TOKEN" gh api "repos/$HUB/dispatches" --input -
+
+  nobetci-merge:
+    if: ${{ github.event_name == 'push' && !github.event.deleted && github.ref_name == github.event.repository.default_branch }}
+    runs-on: ubuntu-latest
+    permissions: {}
+    steps:
+      - env:
+          TOKEN: ${{ secrets.NOBETCI_DISPATCH_TOKEN }}
+          BRANCH: ${{ github.ref_name }}
+          PROJECT: qa-sandbox
+          HUB: ozkanberkee/qa-sandbox-hub
+        run: |
+          jq -n --arg branch "$BRANCH" --arg project "$PROJECT" \
+            '{event_type:"nobetci-merge",client_payload:{$branch,$project}}' \
+            | curl --fail-with-body --silent --show-error -X POST \
+              -H "Authorization: Bearer $TOKEN" -H "Accept: application/vnd.github+json" \
+              -H "Content-Type: application/json" --data-binary @- "$GITHUB_API_URL/repos/$HUB/dispatches"
