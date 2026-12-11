@@ -45,7 +45,8 @@ function setStatus(id, status, extra = {}) {
   getDb().prepare(`UPDATE products SET ${sets.join(', ')} WHERE id = @id`).run({ id, status, ...extra });
 }
 
-function list(actor, { status, merchantId, page = 1, pageSize = L.pageSize.default } = {}) {
+function list(actor, { status, merchantId, q, page = 1, pageSize = L.pageSize.default } = {}) {
+  v.productSearch({ q });
   const where = [];
   const args = {};
   if (actor.role === 'merchant') {
@@ -61,6 +62,11 @@ function list(actor, { status, merchantId, page = 1, pageSize = L.pageSize.defau
   if (merchantId && actor.role === 'admin') {
     where.push('merchant_id = @merchantId');
     args.merchantId = Number(merchantId);
+  }
+  const term = typeof q === 'string' ? q.trim() : '';
+  if (term) {
+    where.push('LOWER(title) LIKE @q');
+    args.q = `%${term.toLowerCase()}%`;
   }
   const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const size = Math.min(Math.max(Number(pageSize) || L.pageSize.default, 1), L.pageSize.max);

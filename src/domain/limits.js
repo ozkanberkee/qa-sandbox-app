@@ -8,4 +8,5 @@ module.exports = {
   rejectReason: { min: 10, max: 500 },
   orderNote: { max: 200 }, // isteğe bağlı; boş → null
   pageSize: { default: 20, max: 50 },
+  productSearch: { max: 100 }, // ürün adında arama (q); boş → filtre yok
 };

@@ -46,6 +46,14 @@ const orderNote = (v) => {
   return null;
 };
 
+// Ürün arama metni: isteğe bağlı. Uzunluk kırpılmış metin üzerinden ölçülür.
+const productSearch = (v) => {
+  if (v === undefined || v === null) return null;
+  if (typeof v !== 'string') return 'type';
+  if (v.trim().length > L.productSearch.max) return 'maxLength';
+  return null;
+};
+
 const optional = (fn) => (v) => (v === undefined ? null : fn(v));
 
 module.exports = {
@@ -63,6 +71,7 @@ module.exports = {
       ['price', optional(price)],
       ['stock', optional(int(L.stock.min, L.stock.max))],
     ]),
+  productSearch: (b) => check(b, [['q', productSearch]]),
   rejectReason: (b) => check(b, [['reason', str(L.rejectReason.min, L.rejectReason.max)]]),
   orderCreate: (b) =>
     check(b, [
