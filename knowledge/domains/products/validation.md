@@ -17,8 +17,8 @@ Kaynak: `src/domain/validate.js` + `limits.js`. Tüm hatalı alanlar birlikte d�
 - Çelişki: `docs/requirements.md` "0,01–100.000 TL (her iki sınır dahil)" ve `limits.js` yorumu "her iki sınır dahil" diyor, kod (`validate.js:price`) `>=` ile 100000'i reddediyor.
 
 ## stock
-- Type: integer · Constraints: 0 ≤ v ≤ 10000 (dahil) · Applies To: create (zorunlu), PATCH (opsiyonel)
-- Edge: verilmemiş / `null` / `""` → `required`; `1.5` / `"5"` → `type` (`1.0` JSON'da tam sayıdır, geçer); `-1` → `min`; `0` geçer; `10000` geçer (doğrulandı); `10001` → `max`.
+- Type: integer · Constraints: 0 ≤ v ≤ 11000 (dahil) · Applies To: create (zorunlu), PATCH (opsiyonel)
+- Edge: verilmemiş / `null` / `""` → `required`; `1.5` / `"5"` → `type` (`1.0` JSON'da tam sayıdır, geçer); `-1` → `min`; `0` geçer; `11000`geçer; `11001` → `max`.
 
 ## reason
 - Type: string · Constraints: trim'li uzunluk ≥10, ham ≤500 · Applies To: `POST /api/products/:id/reject` (panel yolu doğrulamaz → `rules.md#r2-red-gerekçesi`)
