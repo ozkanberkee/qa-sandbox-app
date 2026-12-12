@@ -13,7 +13,7 @@ Bu doküman ürün ekibinin onayladığı iş kurallarıdır. Kod bu kurallara u
 
 ## Ürün
 - Alanlar: başlık 3–100 karakter; SKU 3–32 karakter, `A-Z 0-9 -` ve satıcı içinde benzersiz;
-  fiyat 0,01–100.000 TL (**her iki sınır dahil**); stok 0–10.000 tam sayı.
+  fiyat 0,01–100.000 TL (**her iki sınır dahil**); stok 0–11.000 tam sayı.
 - Durumlar: `draft` (taslak) → `pending` (onayda) → `approved` (onaylı) | `rejected` (reddedildi).
 - Geçişler:
   - `draft → pending`: satıcı onaya gönderir (R1 geçerli).
