@@ -5,8 +5,8 @@
   "scope": "kismi: orders",
   "domainIdRule": "mevcut id'ler korunur (identity, merchants, products, orders); yeni domain: sahip olduğu ana tablo adı, kebab-case, koddaki tekillik/çoğullukla",
   "domains": {
-    "identity": "4b78ad7d48033d1619d6ba96d78caadc64de4923",
-    "merchants": "4b78ad7d48033d1619d6ba96d78caadc64de4923",
+    "identity": "bdf555ca85ce5e8ac49e10475f0a417452a93855",
+    "merchants": "bdf555ca85ce5e8ac49e10475f0a417452a93855",
     "products": "4b78ad7d48033d1619d6ba96d78caadc64de4923",
     "orders": "5eeab9aa00fe96bd733eff079ea5b522fd23acd4"
   }
