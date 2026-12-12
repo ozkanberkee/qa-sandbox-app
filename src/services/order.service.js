@@ -53,7 +53,7 @@ function setStatus(id, status, cancelReason = null) {
 }
 
 // List filters run within the actor's order scope before pagination.
-function list(actor, { status, hasNote, page = 1, pageSize = L.pageSize.default } = {}) {
+function list(actor, { status, hasNote, minTotal, page = 1, pageSize = L.pageSize.default } = {}) {
   const s = scope(actor);
   const where = [s.sql];
   const args = { ...s.args };
@@ -64,6 +64,12 @@ function list(actor, { status, hasNote, page = 1, pageSize = L.pageSize.default 
   // QA-103: "true" → only orders with a note, "false" → only orders without one; any other value is ignored.
   if (hasNote === 'true') where.push('note IS NOT NULL');
   if (hasNote === 'false') where.push('note IS NULL');
+  // QA-902: minimum order total; a missing or non-numeric value is ignored.
+  const min = typeof minTotal === 'string' && minTotal.trim() ? Number(minTotal) : NaN;
+  if (Number.isFinite(min)) {
+    where.push('total > @minTotal');
+    args.minTotal = min;
+  }
   const clause = `WHERE ${where.join(' AND ')}`;
   const size = Math.min(Math.max(Number(pageSize) || L.pageSize.default, 1), L.pageSize.max);
   const pg = Math.max(Number(page) || 1, 1);
