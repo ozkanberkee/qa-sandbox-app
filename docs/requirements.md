@@ -22,6 +22,11 @@ Bu doküman ürün ekibinin onayladığı iş kurallarıdır. Kod bu kurallara u
   - `rejected → draft`: satıcı ürünü düzenleyince taslağa döner, gerekçe silinir.
 - Bunların dışındaki her geçiş **yasaktır** (ör. onaylı ürün tekrar onaya gönderilemez, reddedilen ürün düzenlenmeden tekrar gönderilemez).
 - Ürün yalnızca `draft` ve `rejected` durumunda düzenlenebilir.
+- **İsimle arama (QA-104):** ürün listesi (`GET /api/products`) `q` parametresi alır ve başlığında bu metni
+  içeren ürünleri döndürür (büyük/küçük harf duyarsız). Baştaki/sondaki boşluk kırpılır; boş `q` filtre uygulamaz.
+  Arama metni harfiyen eşleşir: `%` ve `_` joker değil, sıradan karakterdir. En fazla **100** karakter; 101 ve üstü
+  `422 VALIDATION_FAILED` (`field: q`, `rule: maxLength`). Arama rolün görünürlük kapsamıyla (R5) ve `status`
+  filtresiyle birlikte çalışır; `total` filtrelenmiş sayıdır.
 
 ## Sipariş
 - Müşteri onaylı bir üründen 1–10 adet sipariş verir. Sipariş anında stok yeterli olmalı (R3). Toplam = fiyat × adet.
