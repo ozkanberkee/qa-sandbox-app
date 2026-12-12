@@ -40,6 +40,10 @@ Bu doküman ürün ekibinin onayladığı iş kurallarıdır. Kod bu kurallara u
 - **Nota göre filtre (QA-103):** sipariş listesi (`GET /api/orders`) `hasNote` parametresi alır: `true` yalnızca notu
   olan, `false` yalnızca notu olmayan siparişleri döndürür. Başka bir değer ya da parametresiz istek filtre uygulamaz.
   Filtre rolün görünürlük kapsamıyla (R5) ve `status` filtresiyle birlikte çalışır; `total` filtrelenmiş sayıdır.
+- **Tutara göre filtre (QA-902):** sipariş listesi (`GET /api/orders`) `minTotal` parametresi alır: toplam tutarı bu değere
+  **eşit ya da bu değerden büyük** siparişleri döndürür (ör. `minTotal=100`, toplamı 100,00 TL olan siparişi de getirir).
+  Boş, sayı olmayan, tekrarlanan ya da verilmeyen parametre filtre uygulamaz. Filtre rolün görünürlük kapsamıyla (R5),
+  `status` ve `hasNote` filtreleriyle birlikte çalışır; `total` filtrelenmiş sayıdır.
 - Olaylar arka plan işçisi tarafından işlenir (`npm run worker`). Test ortamında işçi sürekli çalışmaz; tek sefer `npm run worker -- --once`.
 
 ## Görünürlük / yetki

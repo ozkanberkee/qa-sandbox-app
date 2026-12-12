@@ -29,6 +29,12 @@
 - **Applies To**: `GET /api/orders`. **Enforced By**: Service (`OrderService.list`). Admin paneli (`/admin/orders`) `hasNote` geçirmez.
 - Kaynak: `docs/requirements.md` "Nota göre filtre (QA-103)". Kodla çelişmiyor (koddan; denenmedi).
 
+## tutara-göre-filtre
+- **Rule**: `GET /api/orders?minTotal=<tutar>` toplamı bu değere eşit ya da bu değerden büyük siparişleri döndürür (sınır dahil). Boş, sayı olmayan, tekrarlanan ya da verilmeyen parametre → filtre yok.
+- Görünürlük kapsamı (`permissions.md`), `status` ve `hasNote` ile `AND` ile birleşir; `total` filtrelenmiş sayıdır.
+- **Applies To**: `GET /api/orders`. **Enforced By**: Service (`OrderService.list`).
+- Kaynak: `docs/requirements.md` "Tutara göre filtre (QA-902)" (dokümandan; denenmedi).
+
 ## toplam
 - **Rule**: `total = round(price × quantity × 100) / 100`, sipariş anındaki fiyat. **Enforced By**: Service.
 
