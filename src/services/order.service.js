@@ -64,7 +64,7 @@ function list(actor, { status, hasNote, minTotal, page = 1, pageSize = L.pageSiz
   // QA-103: "true" → only orders with a note, "false" → only orders without one; any other value is ignored.
   if (hasNote === 'true') where.push('note IS NOT NULL');
   if (hasNote === 'false') where.push('note IS NULL');
-  // QA-902: minimum order total; a missing or non-numeric value is ignored.
+  // QA-902: minimum order total, boundary included; a missing or non-numeric value is ignored.
   const min = typeof minTotal === 'string' && minTotal.trim() ? Number(minTotal) : NaN;
   if (Number.isFinite(min)) {
     where.push('total >= @minTotal');
