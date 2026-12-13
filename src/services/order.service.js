@@ -67,7 +67,7 @@ function list(actor, { status, hasNote, minTotal, page = 1, pageSize = L.pageSiz
   // QA-902: minimum order total; a missing or non-numeric value is ignored.
   const min = typeof minTotal === 'string' && minTotal.trim() ? Number(minTotal) : NaN;
   if (Number.isFinite(min)) {
-    where.push('total > @minTotal');
+    where.push('total >= @minTotal');
     args.minTotal = min;
   }
   const clause = `WHERE ${where.join(' AND ')}`;
