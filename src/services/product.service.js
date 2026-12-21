@@ -46,6 +46,7 @@ function setStatus(id, status, extra = {}) {
 }
 
 // QA-903: inclusive price bound (TL) from the query string; an empty, missing, repeated or non-numeric value means "no bound".
+// A negative number is still a number and is applied.
 function priceBound(value) {
   const n = typeof value === 'string' && value.trim() ? Number(value) : NaN;
   return Number.isFinite(n) ? n : null;
