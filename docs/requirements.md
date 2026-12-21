@@ -22,6 +22,12 @@ Bu doküman ürün ekibinin onayladığı iş kurallarıdır. Kod bu kurallara u
   - `rejected → draft`: satıcı ürünü düzenleyince taslağa döner, gerekçe silinir.
 - Bunların dışındaki her geçiş **yasaktır** (ör. onaylı ürün tekrar onaya gönderilemez, reddedilen ürün düzenlenmeden tekrar gönderilemez).
 - Ürün yalnızca `draft` ve `rejected` durumunda düzenlenebilir.
+- **Fiyat aralığı filtresi (QA-903):** ürün listesi (`GET /api/products`) isteğe bağlı `minPrice` ve `maxPrice` parametrelerini alır.
+  1. `minPrice` verilirse fiyatı bu değere **eşit ya da büyük** ürünler döner.
+  2. `maxPrice` verilirse fiyatı bu değere **eşit ya da küçük** ürünler döner.
+  3. İkisi birlikte verilirse yalnızca aralıktaki ürünler döner; sınırlar dahildir.
+  4. Boş, sayı olmayan, tekrarlanan ya da verilmeyen parametre filtre uygulamaz.
+  5. Filtre rolün görünürlük kapsamı ve `status` filtresiyle birlikte çalışır; `total` filtrelenmiş sayıdır.
 
 ## Sipariş
 - Müşteri onaylı bir üründen 1–10 adet sipariş verir. Sipariş anında stok yeterli olmalı (R3). Toplam = fiyat × adet.

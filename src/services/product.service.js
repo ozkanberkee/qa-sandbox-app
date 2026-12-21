@@ -45,7 +45,13 @@ function setStatus(id, status, extra = {}) {
   getDb().prepare(`UPDATE products SET ${sets.join(', ')} WHERE id = @id`).run({ id, status, ...extra });
 }
 
-function list(actor, { status, merchantId, page = 1, pageSize = L.pageSize.default } = {}) {
+// QA-903: price bound from the query string; an empty, missing, repeated or non-numeric value means "no bound".
+function priceBound(value) {
+  const n = typeof value === 'string' && value.trim() ? Number(value) : NaN;
+  return Number.isFinite(n) ? n : null;
+}
+
+function list(actor, { status, merchantId, minPrice, maxPrice, page = 1, pageSize = L.pageSize.default } = {}) {
   const where = [];
   const args = {};
   if (actor.role === 'merchant') {
@@ -61,6 +67,16 @@ function list(actor, { status, merchantId, page = 1, pageSize = L.pageSize.defau
   if (merchantId && actor.role === 'admin') {
     where.push('merchant_id = @merchantId');
     args.merchantId = Number(merchantId);
+  }
+  const min = priceBound(minPrice);
+  if (min !== null) {
+    where.push('price >= @minPrice');
+    args.minPrice = min;
+  }
+  const max = priceBound(maxPrice);
+  if (max !== null) {
+    where.push('price <= @maxPrice');
+    args.maxPrice = max;
   }
   const clause = where.length ? `WHERE ${where.join(' AND ')}` : '';
   const size = Math.min(Math.max(Number(pageSize) || L.pageSize.default, 1), L.pageSize.max);
