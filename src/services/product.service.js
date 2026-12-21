@@ -45,7 +45,7 @@ function setStatus(id, status, extra = {}) {
   getDb().prepare(`UPDATE products SET ${sets.join(', ')} WHERE id = @id`).run({ id, status, ...extra });
 }
 
-// QA-903: inclusive price bound from the query string; an empty, missing, repeated or non-numeric value means "no bound".
+// QA-903: inclusive price bound (TL) from the query string; an empty, missing, repeated or non-numeric value means "no bound".
 function priceBound(value) {
   const n = typeof value === 'string' && value.trim() ? Number(value) : NaN;
   return Number.isFinite(n) ? n : null;
